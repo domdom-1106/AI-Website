@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>記事（仮）</title>
+<style>
+  body { margin: 0; padding: 48px 16px; background: #0b1220; color: #d8e6ff; font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; text-align: center; }
+  a { color: #4de1ff; }
+</style>
+</head>
+<body>
+  <!-- 試作用の仮ページ。本番ではWordPressの記事URLに置き換える -->
+  <h1 id="title">記事</h1>
+  <p>この記事はまだ準備中です。</p>
+  <p><a href="index.html">← 図に戻る</a></p>
+  <script>
+    var names = { case: 'PCケース', motherboard: 'マザーボード', ssd: 'SSD', cpu: 'CPU', memory: 'メモリ', 'cpu-cooler': 'CPUクーラー', gpu: 'グラフィックボード', psu: '電源ユニット' };
+    var part = new URLSearchParams(location.search).get('part');
+    if (names[part]) document.getElementById('title').textContent = names[part] + 'とは何か？';
+  </script>
+</body>
+</html>

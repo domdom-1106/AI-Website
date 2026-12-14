@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC分解ギミック 試作</title>
+<style>
+  /* このページ自体の見た目（WordPressには貼らない部分） */
+  body { margin: 0; padding: 32px 16px; background: #0b1220; font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ===== ここから WordPress の「カスタムHTML」ブロックに貼る ===== -->
+<div class="pcx">
+<style>
+  /* すべて .pcx の中だけに効くように書いているので、テーマのCSSとぶつかりにくい */
+  .pcx {
+    --pcx-bg: #0f1a2e;
+    --pcx-line: #6f8fb8;
+    --pcx-text: #d8e6ff;
+    --pcx-accent: #4de1ff;
+    max-width: 900px; margin: 0 auto; color: var(--pcx-text);
+    font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  }
+  .pcx__title { font-size: 1.4rem; margin: 0 0 4px; letter-spacing: .05em; }
+  .pcx__lead { margin: 0 0 16px; opacity: .75; font-size: .95rem; }
+  .pcx__stage { display: block; width: 100%; height: auto; background: var(--pcx-bg); border-radius: 12px; cursor: pointer; touch-action: manipulation; }
+
+  /* パーツ：組み立て状態では元の位置。分解すると --dx, --dy だけ動く */
+  .pcx__part { transition: transform .7s cubic-bezier(.2,.8,.2,1), opacity .3s; transition-delay: var(--delay, 0s); outline: none; }
+  .pcx.is-exploded .pcx__part { transform: translate(var(--dx), var(--dy)); }
+
+  .pcx__shape { stroke: var(--pcx-line); stroke-width: 2; transition: stroke .2s; }
+  .pcx__detail { stroke: var(--pcx-line); stroke-width: 1.2; fill: none; opacity: .7; }
+
+  /* パーツ名：分解したときだけ見える */
+  .pcx__label { fill: var(--pcx-text); font-size: 15px; font-weight: 600; text-anchor: middle; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .pcx.is-exploded .pcx__label { opacity: 1; transition-delay: .45s; }
+
+  /* 強調表示：選んだパーツ以外を暗くし、選んだパーツを光らせる */
+  .pcx.has-active .pcx__part { opacity: .3; }
+  .pcx.has-active .pcx__part.is-active { opacity: 1; }
+  .pcx__part.is-active .pcx__shape { stroke: var(--pcx-accent); }
+  .pcx__part.is-active { filter: drop-shadow(0 0 8px rgba(77,225,255,.8)); }
+  .pcx__part.is-active .pcx__label { fill: var(--pcx-accent); }
+
+  /* 下の説明欄 */
+  .pcx__info { margin-top: 12px; padding: 14px 18px; border: 1px solid #22334f; border-radius: 10px; background: #111c31; min-height: 72px; }
+  .pcx__info-name { margin: 0 0 4px; font-weight: 700; font-size: 1.05rem; color: var(--pcx-accent); }
+  .pcx__info-desc { margin: 0; font-size: .92rem; line-height: 1.6; }
+  .pcx__info-link { display: inline-block; margin-top: 6px; color: var(--pcx-accent); font-size: .9rem; }
+  .pcx__info-link[hidden] { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pcx__part, .pcx__label { transition: none !important; }
+  }
+</style>
+
+<p class="pcx__title">PCの中身をのぞいてみる</p>
+<p class="pcx__lead">気になるパーツを選ぶと、その解説記事が読めます。</p>
+
+<svg class="pcx__stage" viewBox="0 0 900 560" role="img" aria-label="デスクトップPCの構造図。パーツを選ぶと解説記事へ移動します。">
+  <defs>
+    <pattern id="pcx-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" fill="none" stroke="#1a2a45" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="900" height="560" fill="url(#pcx-grid)"/>
+
+  <!--
+    パーツの作り方：
+    ・<a> が1つのパーツ。href が記事のURL（今は仮）。
+    ・data-name / data-desc が下の説明欄に出る文章。
+    ・--dx / --dy が「分解したときにどれだけ動くか」。
+    ・図形は「組み立てた状態の位置」で描いておく。
+  -->
+
+  <!-- ケース（一番うしろ） -->
+  <a class="pcx__part" href="article.html?part=case" style="--dx:310px; --dy:0px;"
+     data-name="PCケース" data-desc="すべてのパーツを収めて守る箱。大きさによって入るマザーボードやグラフィックボードが変わります。">
+    <rect class="pcx__shape" x="330" y="60" width="240" height="420" rx="10" fill="#16243d"/>
+    <rect class="pcx__detail" x="340" y="70" width="220" height="400" rx="6"/>
+    <circle class="pcx__detail" cx="545" cy="95" r="14"/>
+    <text class="pcx__label" x="450" y="506">PCケース</text>
+  </a>
+
+  <!-- マザーボード -->
+  <a class="pcx__part" href="article.html?part=motherboard" style="--dx:-10px; --dy:-20px; --delay:.05s;"
+     data-name="マザーボード" data-desc="すべてのパーツをつなぐ土台の基板。CPUやメモリはここに差し込み、パーツ同士はこの上の配線で通信します。">
+    <rect class="pcx__shape" x="350" y="80" width="180" height="240" rx="4" fill="#173a33"/>
+    <rect class="pcx__detail" x="356" y="86" width="22" height="60"/>
+    <line class="pcx__detail" x1="360" y1="232" x2="520" y2="232"/>
+    <line class="pcx__detail" x1="360" y1="300" x2="520" y2="300"/>
+    <rect class="pcx__detail" x="470" y="250" width="40" height="30"/>
+    <text class="pcx__label" x="440" y="342">マザーボード</text>
+  </a>
+
+  <!-- SSD（M.2） -->
+  <a class="pcx__part" href="article.html?part=ssd" style="--dx:-270px; --dy:135px; --delay:.1s;"
+     data-name="SSD" data-desc="データを保存しておく場所。電源を切っても消えません。HDDより読み書きがずっと速いのが特徴です。">
+    <rect class="pcx__shape" x="380" y="305" width="70" height="12" rx="2" fill="#2b2f45"/>
+    <rect class="pcx__detail" x="388" y="308" width="14" height="6"/>
+    <rect class="pcx__detail" x="408" y="308" width="14" height="6"/>
+    <text class="pcx__label" x="415" y="342">SSD</text>
+  </a>
+
+  <!-- CPU（クーラーの下に隠れている） -->
+  <a class="pcx__part" href="article.html?part=cpu" style="--dx:-288px; --dy:47px; --delay:.1s;"
+     data-name="CPU" data-desc="PCの頭脳。プログラムの命令を読み取って、計算や判断を次々に実行します。">
+    <rect class="pcx__shape" x="418" y="128" width="34" height="34" rx="2" fill="#3a3550"/>
+    <rect class="pcx__detail" x="426" y="136" width="18" height="18"/>
+    <text class="pcx__label" x="435" y="186">CPU</text>
+  </a>
+
+  <!-- メモリ -->
+  <a class="pcx__part" href="article.html?part=memory" style="--dx:-358px; --dy:170px; --delay:.15s;"
+     data-name="メモリ" data-desc="CPUが今まさに使っているデータを一時的に置いておく作業台。電源を切ると中身は消えます。">
+    <rect class="pcx__shape" x="478" y="110" width="9" height="80" rx="1" fill="#2d4a6b"/>
+    <rect class="pcx__shape" x="492" y="110" width="9" height="80" rx="1" fill="#2d4a6b"/>
+    <text class="pcx__label" x="489" y="212">メモリ</text>
+  </a>
+
+  <!-- CPUクーラー -->
+  <a class="pcx__part" href="article.html?part=cpu-cooler" style="--dx:-295px; --dy:-75px; --delay:.15s;"
+     data-name="CPUクーラー" data-desc="熱くなったCPUを冷やす部品。金属で熱を逃がし、ファンの風で外へ運びます。">
+    <rect class="pcx__shape" x="405" y="115" width="60" height="60" rx="6" fill="#26324a"/>
+    <circle class="pcx__detail" cx="435" cy="145" r="24"/>
+    <circle class="pcx__detail" cx="435" cy="145" r="6"/>
+    <text class="pcx__label" x="435" y="198">CPUクーラー</text>
+  </a>
+
+  <!-- グラフィックボード -->
+  <a class="pcx__part" href="article.html?part=gpu" style="--dx:-20px; --dy:110px; --delay:.2s;"
+     data-name="グラフィックボード" data-desc="画面に映す映像を作る専門の部品。中心にあるGPUというチップが、大量の計算を同時にこなします。">
+    <rect class="pcx__shape" x="350" y="250" width="200" height="44" rx="4" fill="#2a2a38"/>
+    <circle class="pcx__detail" cx="400" cy="272" r="16"/>
+    <circle class="pcx__detail" cx="460" cy="272" r="16"/>
+    <text class="pcx__label" x="450" y="316">グラフィックボード</text>
+  </a>
+
+  <!-- 電源ユニット -->
+  <a class="pcx__part" href="article.html?part=psu" style="--dx:30px; --dy:45px; --delay:.25s;"
+     data-name="電源ユニット" data-desc="コンセントの電気を、各パーツが使える形に変えて配る部品。容量が足りないとPCが不安定になります。">
+    <rect class="pcx__shape" x="350" y="400" width="120" height="64" rx="4" fill="#33302a"/>
+    <circle class="pcx__detail" cx="410" cy="432" r="22"/>
+    <text class="pcx__label" x="410" y="486">電源ユニット</text>
+  </a>
+</svg>
+
+<div class="pcx__info" aria-live="polite">
+  <p class="pcx__info-name">パーツを選んでください</p>
+  <p class="pcx__info-desc">PCにマウスを乗せると分解します。</p>
+  <a class="pcx__info-link" hidden>記事を読む →</a>
+</div>
+
+<script>
+(function () {
+  document.querySelectorAll('.pcx').forEach(function (root) {
+    if (root.dataset.ready) return;
+    root.dataset.ready = '1';
+
+    var stage = root.querySelector('.pcx__stage');
+    var parts = Array.prototype.slice.call(root.querySelectorAll('.pcx__part'));
+    var infoName = root.querySelector('.pcx__info-name');
+    var infoDesc = root.querySelector('.pcx__info-desc');
+    var infoLink = root.querySelector('.pcx__info-link');
+
+    var exploded = false;
+    var active = null;
+    var lastPointer = 'mouse'; // 直前の操作がマウスか指か
+    var lastPointerTime = 0;
+
+    function isTouch() { return lastPointer !== 'mouse'; }
+
+    function setExploded(on) {
+      exploded = on;
+      root.classList.toggle('is-exploded', on);
+      if (!on) setActive(null);
+      else if (!active) showHint();
+    }
+
+    function setActive(part) {
+      if (active) active.classList.remove('is-active');
+      active = part;
+      root.classList.toggle('has-active', !!part);
+      if (part) {
+        part.classList.add('is-active');
+        infoName.textContent = part.dataset.name;
+        infoDesc.textContent = part.dataset.desc;
+        infoLink.href = part.getAttribute('href');
+        infoLink.hidden = false;
+      } else {
+        showHint();
+      }
+    }
+
+    function showHint() {
+      infoName.textContent = 'パーツを選んでください';
+      if (isTouch()) {
+        infoDesc.textContent = exploded
+          ? 'パーツをタップすると説明が出ます。もう一度タップすると記事へ進みます。'
+          : 'PCをタップすると分解します。';
+      } else {
+        infoDesc.textContent = exploded
+          ? 'パーツにマウスを合わせると説明が出ます。クリックで記事へ進みます。'
+          : 'PCにマウスを乗せると分解します。';
+      }
+      infoLink.hidden = true;
+    }
+
+    stage.addEventListener('pointerdown', function (e) { lastPointer = e.pointerType; lastPointerTime = Date.now(); });
+
+    // マウス：乗せたら分解、離れたら組み立て
+    stage.addEventListener('pointerenter', function (e) {
+      if (e.pointerType === 'mouse') { lastPointer = 'mouse'; setExploded(true); }
+    });
+    stage.addEventListener('pointerleave', function (e) {
+      if (e.pointerType === 'mouse') setExploded(false);
+    });
+
+    parts.forEach(function (part) {
+      part.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'mouse' && exploded) setActive(part);
+      });
+      part.addEventListener('pointerleave', function (e) {
+        if (e.pointerType === 'mouse' && active === part) setActive(null);
+      });
+      // キーボード（Tabキー）で選んだときも分解して強調する
+      // （指やマウスで押したときのフォーカスは無視する）
+      part.addEventListener('focus', function () {
+        if (Date.now() - lastPointerTime < 800) return;
+        if (!exploded) setExploded(true);
+        setActive(part);
+      });
+    });
+
+    // クリック／タップ
+    stage.addEventListener('click', function (e) {
+      var part = e.target.closest('.pcx__part');
+      var keyboard = e.detail === 0; // Enterキーによるクリック
+
+      if (!exploded) { e.preventDefault(); setExploded(true); return; }
+      if (!part) { if (isTouch()) setExploded(false); return; }
+
+      // 指で操作しているときは「1回目で選ぶ、2回目で記事へ」
+      if (isTouch() && !keyboard && active !== part) {
+        e.preventDefault();
+        setActive(part);
+      }
+      // それ以外は <a> の通常の動きで記事へ移動する
+    });
+
+    showHint();
+  });
+})();
+</script>
+</div>
+<!-- ===== ここまで ===== -->
+
+</body>
+</html>
